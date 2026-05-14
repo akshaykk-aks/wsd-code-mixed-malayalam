@@ -1,0 +1,206 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#<meta charset="UTF-8">#}
+{#<meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{##}
+{#<title>GlossBERT WSD Interface</title>#}
+{##}
+{#<!-- Tailwind CDN -->#}
+{#<script src="https://cdn.tailwindcss.com"></script>#}
+{##}
+{#</head>#}
+{##}
+{#<body class="bg-slate-100 min-h-screen flex items-center justify-center">#}
+{##}
+{#<div class="bg-white shadow-xl rounded-2xl w-full max-w-3xl p-8">#}
+{##}
+{#    <h1 class="text-2xl font-bold text-center text-slate-800 mb-6">#}
+{#        GlossBERT Word Sense Disambiguation#}
+{#    </h1>#}
+{#<form action="/pred_post" method="post">#}
+{#    {% csrf_token %}#}
+{#    <!-- Sentence -->#}
+{#    <div class="mb-5">#}
+{#        <label class="block font-semibold text-slate-700 mb-2">#}
+{#            Sentence#}
+{#        </label>#}
+{#        <textarea id="sentence"#}
+{#            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-400 outline-none"#}
+{#            rows="3"#}
+{#            placeholder="Example: She deposited money in the bank" name="Sentence">{{ res.processed_sentence }}</textarea>#}
+{#    </div>#}
+{##}
+{#    <!-- Button -->#}
+{#    <input type="submit"#}
+{#        class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-200" value="Predict Meaning">#}
+{##}
+{#    </input>#}
+{#    <!-- Button -->#}
+{##}
+{##}
+{#    </form>#}
+{##}
+{#    <!-- Output -->{% if res %}#}
+{#    <div id="output"#}
+{#        class="mt-6 bg-slate-50 border rounded-lg p-4 text-slate-700">#}
+{#{% for i in  res.wsd_results %}#}
+{#        <h1  class="text-2xl font-bold text-center text-slate-800 mb-6">{{ i.word }}</h1>#}
+{#    <p><b>Definition: </b>{{ i.definition }}</p>#}
+{#    <p><b>Confidence: </b>{{ i.confidence }}</p>#}
+{#        {% endfor %}#}
+{#    </div>#}
+{#    <form action="/pred" method="post">#}
+{#    {% csrf_token %}#}
+{#      <input type="submit"#}
+{#        class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-200" value="Reset">#}
+{##}
+{#    </input>#}
+{#    </form>#}
+{#{% endif %}#}
+{##}
+{#</div>#}
+{##}
+{#<script>#}
+{##}
+{#function runDemo() {#}
+{##}
+{#    const sentence = document.getElementById("sentence").value;#}
+{#    const target = document.getElementById("target").value;#}
+{#    const glosses = document.getElementById("glosses").value;#}
+{##}
+{#    document.getElementById("output").innerHTML =#}
+{#        `<p><b>Sentence:</b> ${sentence}</p>#}
+{#         <br>#}
+{#         <p><b>Target Word:</b> ${target}</p>#}
+{#         <br>#}
+{#         <p><b>Candidate Glosses:</b><br>#}
+{#         ${glosses.replace(/\n/g,"<br>")}</p>#}
+{#         <br>#}
+{#         <p class="italic text-gray-500">#}
+{#         (Model prediction will appear here once backend is connected)#}
+{#         </p>`;#}
+{#}#}
+{##}
+{#</script>#}
+{##}
+{#</body>#}
+{#</html>#}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>GlossBERT WSD Interface</title>
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+
+<body class="bg-slate-100 min-h-screen">
+
+<!-- Navbar -->
+<nav class="bg-white shadow-md">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <h1 class="text-lg font-bold text-slate-800">GlossBERT</h1>
+
+    <div class="flex items-center gap-4">
+      <!-- Username (Django template variable) -->
+      <span class="text-slate-600 font-medium">
+        {{ request.user.first_name }}
+      </span>
+
+      <!-- Logout Button -->
+      <form action="/login_get" method="post">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="bg-red-500 text-white px-4 py-1.5 rounded-lg hover:bg-red-600 transition"
+        >
+          Logout
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Container -->
+<div class="flex items-center justify-center mt-10 px-4">
+
+<div class="bg-white shadow-xl rounded-2xl w-full max-w-3xl p-8">
+
+    <h1 class="text-2xl font-bold text-center text-slate-800 mb-6">
+        GlossBERT Word Sense Disambiguation
+    </h1>
+<form action="/pred_post" method="post">
+    {% csrf_token %}
+    <!-- Sentence -->
+    <div class="mb-5">
+        <label class="block font-semibold text-slate-700 mb-2">
+            Sentence
+        </label>
+        <textarea id="sentence"
+            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-400 outline-none"
+            rows="3"
+            placeholder="Example: She deposited money in the bank" name="Sentence">{{ res.processed_sentence }}</textarea>
+    </div>
+
+    <!-- Button -->
+    <input type="submit"
+        class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-200" value="Predict Meaning">
+
+    </input>
+    <!-- Button -->
+
+
+    </form>
+
+    <!-- Output -->{% if res %}
+    <div id="output"
+        class="mt-6 bg-slate-50 border rounded-lg p-4 text-slate-700">
+{% for i in  res.wsd_results %}
+        <h1  class="text-2xl font-bold text-center text-slate-800 mb-6">{{ i.word }}</h1>
+    <p><b>Definition: </b>{{ i.definition }}</p>
+    <p><b>Confidence: </b>{{ i.confidence }}</p>
+        {% endfor %}
+    </div>
+    <form action="/pred" method="post">
+    {% csrf_token %}
+      <input type="submit"
+        class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-200" value="Reset">
+
+    </input>
+    </form>
+{% endif %}
+
+</div>
+</div>
+
+<script>
+
+function runDemo() {
+
+    const sentence = document.getElementById("sentence").value;
+    const target = document.getElementById("target").value;
+    const glosses = document.getElementById("glosses").value;
+
+    document.getElementById("output").innerHTML =
+        `<p><b>Sentence:</b> ${sentence}</p>
+         <br>
+         <p><b>Target Word:</b> ${target}</p>
+         <br>
+         <p><b>Candidate Glosses:</b><br>
+         ${glosses.replace(/\n/g,"<br>")}</p>
+         <br>
+         <p class="italic text-gray-500">
+         (Model prediction will appear here once backend is connected)
+         </p>`;
+}
+
+</script>
+
+</body>
+</html>
